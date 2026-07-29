@@ -1,229 +1,699 @@
 <!DOCTYPE html>
 <html lang="ms">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>STEMSIRA Innovation Centre</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <!-- Font Awesome untuk Grafik -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Animate.css -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
-    
-    <style>
-        /* Latar Belakang Cosmic Nebula Dynamic */
-        @keyframes aurora {
-            0% { transform: translate(0px, 0px) scale(1); }
-            33% { transform: translate(30px, -50px) scale(1.2); }
-            66% { transform: translate(-20px, 20px) scale(0.8); }
-            100% { transform: translate(0px, 0px) scale(1); }
-        }
-        
-        .bg-nebula {
-            background-color: #030014;
-            position: relative;
-            overflow: hidden;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>STEMSIRA INNOVATION CENTRE</title>
+  
+  <!-- Google Fonts & FontAwesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-        /* Aura Cahaya Bergerak di Belakang */
-        .blob {
-            position: absolute;
-            border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.25;
-            z-index: 0;
-            animation: aurora 10s infinite alternate;
-        }
+  <style>
+    /* =========================================================
+       1. COLOR PALETTE & LIGHTING VARIABLES
+       ========================================================= */
+    :root {
+      --bg-dark: #02050e;
+      --cyan-glow: #00f3ff;
+      --magenta-glow: #ff007f;
+      --purple-glow: #8a2be2;
+      --amber-glow: #ffaa00;
+      --emerald-glow: #00ff88;
+      --glass-surface: rgba(8, 14, 28, 0.7);
+      --glass-border: rgba(0, 243, 255, 0.25);
+    }
 
-        /* Grid 3D Perspektif pada Latar Belakang */
-        .grid-3d {
-            position: absolute;
-            inset: 0;
-            background-image: 
-                linear-gradient(rgba(139, 92, 246, 0.1) 1px, transparent 1px),
-                linear-gradient(90px, rgba(139, 92, 246, 0.1) 1px, transparent 1px);
-            background-size: 50px 50px;
-            transform: perspective(500px) rotateX(60deg);
-            transform-origin: top;
-            opacity: 0.15;
-            animation: gridMove 20s linear infinite;
-        }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
 
-        @keyframes gridMove {
-            0% { background-position: 0 0; }
-            100% { background-position: 0 100%; }
-        }
+    body {
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      overflow-x: hidden;
+      min-height: 100vh;
+      position: relative;
+    }
 
-        /* Animasi Terapung Kad 3D */
-        @keyframes float3D {
-            0% { transform: translateY(0px) rotateX(4deg) rotateY(-4deg); }
-            50% { transform: translateY(-20px) rotateX(-4deg) rotateY(4deg); }
-            100% { transform: translateY(0px) rotateX(4deg) rotateY(-4deg); }
-        }
-        .float-3d {
-            animation: float3D 6s ease-in-out infinite;
-            transform-style: preserve-3d;
-        }
+    /* Corner Screen Borders */
+    .corner-frame {
+      position: fixed;
+      width: 30px; height: 30px;
+      border: 2px solid var(--cyan-glow);
+      z-index: 9;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+    .top-left { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+    .top-right { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+    .bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+    .bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
 
-        /* Kad Kaca Neon 3D (Glassmorphism) */
-        .glass-card {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(15px);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 
-                        inset 0 1px 0 rgba(255, 255, 255, 0.1),
-                        0 0 30px rgba(168, 85, 247, 0.2);
-            transition: all 0.5s ease;
-        }
-        .glass-card:hover {
-            border-color: rgba(6, 182, 212, 0.5);
-            box-shadow: 0 35px 60px -12px rgba(6, 182, 212, 0.3), 
-                        inset 0 1px 0 rgba(255, 255, 255, 0.2),
-                        0 0 50px rgba(6, 182, 212, 0.4);
-        }
+    /* =========================================================
+       2. BACKGROUND LIGHTING & CANVAS
+       ========================================================= */
+    #canvas-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
 
-        /* Butang Gergasi 3D Cyberpunk Login */
-        .btn-cyber {
-            background: linear-gradient(135deg, #06b6d4, #8b5cf6);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 0 20px rgba(6, 182, 212, 0.4),
-                        0 8px 0px #6d28d9,
-                        0 15px 20px rgba(0,0,0,0.4);
-            transition: all 0.1s ease;
-        }
-        .btn-cyber:hover {
-            filter: brightness(1.1);
-            box-shadow: 0 0 30px rgba(6, 182, 212, 0.6),
-                        0 8px 0px #6d28d9,
-                        0 15px 20px rgba(0,0,0,0.4);
-        }
-        .btn-cyber:active {
-            transform: translateY(6px);
-            box-shadow: 0 0 15px rgba(6, 182, 212, 0.4),
-                        0 2px 0px #6d28d9,
-                        0 5px 10px rgba(0,0,0,0.4);
-        }
-    </style>
+    #cursor-light {
+      position: fixed;
+      width: 450px; height: 450px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,243,255,0.15) 0%, rgba(255,0,127,0.05) 40%, rgba(0,0,0,0) 70%);
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: -1;
+      filter: blur(35px);
+    }
+
+    /* Ambient Lighting Elements */
+    .light-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(130px);
+      z-index: -2;
+      opacity: 0.4;
+      animation: floatGlow 10s infinite alternate ease-in-out;
+      pointer-events: none;
+    }
+
+    .orb-1 { width: 500px; height: 500px; background: var(--cyan-glow); top: -100px; left: -100px; }
+    .orb-2 { width: 550px; height: 550px; background: var(--magenta-glow); bottom: -150px; right: -150px; animation-delay: -5s; }
+
+    @keyframes floatGlow {
+      0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
+      100% { transform: scale(1.2) translate(40px, 50px); opacity: 0.5; }
+    }
+
+    /* =========================================================
+       3. NAVIGATION BAR
+       ========================================================= */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 8%;
+      background: rgba(2, 5, 14, 0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      position: sticky; top: 0;
+      z-index: 100;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+    }
+
+    .logo-text {
+      background: linear-gradient(135deg, #ffffff 20%, var(--cyan-glow) 60%, var(--magenta-glow) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-icon-container {
+      width: 42px; height: 42px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 12px;
+      background: rgba(0, 243, 255, 0.1);
+      border: 1px solid var(--cyan-glow);
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+    }
+
+    .logo-icon-container i { font-size: 1.3rem; color: var(--cyan-glow); }
+
+    /* =========================================================
+       4. HERO SECTION
+       ========================================================= */
+    .hero-container {
+      min-height: 85vh;
+      max-width: 1350px;
+      margin: 0 auto;
+      padding: 3.5rem 8%;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      align-items: center;
+      gap: 4rem;
+      position: relative;
+    }
+
+    .hero-left {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .badge {
+      padding: 8px 20px;
+      border-radius: 50px;
+      background: rgba(0, 243, 255, 0.08);
+      border: 1px solid var(--cyan-glow);
+      color: var(--cyan-glow);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      margin-bottom: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+    }
+
+    .hero-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.2rem, 4.5vw, 4rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffffff 0%, var(--cyan-glow) 35%, var(--magenta-glow) 70%, #ffffff 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: shineText 6s linear infinite;
+    }
+
+    @keyframes shineText { to { background-position: 200% center; } }
+
+    .hero-subtitle {
+      font-size: clamp(1rem, 1.8vw, 1.2rem);
+      color: #cbd5e1;
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 2.5rem;
+    }
+
+    .tag-item {
+      padding: 8px 16px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.85rem;
+      color: #94a3b8;
+      transition: all 0.3s ease;
+    }
+
+    .tag-item:hover {
+      border-color: var(--cyan-glow);
+      color: #fff;
+    }
+
+    .btn-daftar {
+      padding: 18px 42px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffffff;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, var(--cyan-glow), var(--purple-glow));
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 243, 255, 0.4);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-daftar:hover {
+      transform: translateY(-4px) scale(1.03);
+      box-shadow: 0 0 40px var(--magenta-glow);
+      background: linear-gradient(135deg, var(--magenta-glow), var(--amber-glow));
+      color: #000;
+    }
+
+    /* HERO RIGHT: ROBOT & STATS */
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* ROBOT SVG */
+    .robot-wrapper {
+      position: relative;
+      width: 290px;
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .robot-svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 25px rgba(0, 243, 255, 0.5));
+      animation: floatRobot 4s ease-in-out infinite;
+    }
+
+    @keyframes floatRobot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .robot-arm-right {
+      transform-origin: 190px 150px;
+      animation: waveArm 1.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes waveArm {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(-35deg); }
+    }
+
+    .robot-eye {
+      animation: blinkEye 4s infinite;
+      transform-origin: center;
+    }
+
+    @keyframes blinkEye {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    /* STATS CARDS */
+    .stats-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+      width: 100%;
+      margin-top: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      padding: 1.2rem;
+      border-radius: 16px;
+      text-align: center;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--cyan-glow);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 243, 255, 0.25);
+    }
+
+    .stat-card i {
+      font-size: 1.5rem;
+      color: var(--cyan-glow);
+      margin-bottom: 6px;
+    }
+
+    .stat-card.alt i { color: var(--magenta-glow); }
+
+    .stat-number {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 2.5vw, 1.8rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 2px;
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    /* Live Dot Pulse */
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: var(--emerald-glow);
+      border-radius: 50%;
+      margin-left: 6px;
+      box-shadow: 0 0 8px var(--emerald-glow);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.3; transform: scale(1.3); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* =========================================================
+       5. GALLERY SECTION
+       ========================================================= */
+    .section-header {
+      text-align: center;
+      margin: 4rem 1rem 2rem;
+    }
+
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      padding: 0 8% 6rem;
+      max-width: 1350px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 1.5rem;
+      backdrop-filter: blur(16px);
+      transition: all 0.4s ease;
+    }
+
+    .card:hover {
+      border-color: var(--magenta-glow);
+      box-shadow: 0 15px 30px rgba(255, 0, 127, 0.3);
+      transform: translateY(-8px);
+    }
+
+    .img-box {
+      width: 100%; height: 200px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .img-box img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .card:hover .img-box img { transform: scale(1.1); }
+
+    .card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.2rem;
+      margin: 1rem 0 0.4rem;
+      color: #fff;
+    }
+
+    .card-desc { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      background: rgba(2, 4, 10, 0.95);
+      border-top: 1px solid var(--glass-border);
+      color: #64748b;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 992px) {
+      .hero-container { grid-template-columns: 1fr; text-align: center; }
+      .hero-left { align-items: center; text-align: center; }
+    }
+  </style>
 </head>
-<body class="bg-nebula text-white font-sans min-h-screen flex flex-col justify-between overflow-x-hidden">
+<body>
 
-    <!-- Efek Latar Belakang Lembut (Blobs & Grid) -->
-    <div class="grid-3d"></div>
-    <div class="blob bg-purple-600 w-96 h-96 top-10 left-10"></div>
-    <div class="blob bg-cyan-600 w-96 h-96 bottom-10 right-10 animate-delay-2000"></div>
-    <div class="blob bg-pink-600 w-80 h-80 top-1/2 left-1/3"></div>
+  <!-- Tech Corner Frames -->
+  <div class="corner-frame top-left"></div>
+  <div class="corner-frame top-right"></div>
+  <div class="corner-frame bottom-left"></div>
+  <div class="corner-frame bottom-right"></div>
 
-    <!-- NAVIGASI UTAMA -->
-    <header class="p-6 w-full max-w-7xl mx-auto flex justify-between items-center relative z-10 animate__animated animate__fadeInDown">
-        <div class="flex items-center space-x-4">
-            <!-- EMBED CANVA SEBAGAI LOGO KECIL (DENGAN KESAN GLOW 3D) -->
-            <div class="w-16 h-16 sm:w-20 sm:h-20 relative overflow-hidden rounded-xl border border-white/20 shadow-lg shadow-purple-500/20 bg-slate-900/50 backdrop-blur-sm">
-                <iframe loading="lazy" style="position: absolute; width: 100%; height: 100%; top: 0; left: 0; border: none; padding: 0; margin: 0;"
-                    src="https://www.canva.com/design/DAHPaNtr9Fc/B4XRFcssEzDsAsG3xOi4dQ/view?embed" allowfullscreen="allowfullscreen" allow="fullscreen">
-                </iframe>
-            </div>
-            
-            <span class="text-2xl font-black tracking-wider bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-purple-400">
-                STEMSIRA
-            </span>
+  <!-- Ambient Lighting Elements -->
+  <div class="light-orb orb-1"></div>
+  <div class="light-orb orb-2"></div>
+
+  <!-- Interactive Cursor Light & Canvas Background -->
+  <div id="cursor-light"></div>
+  <canvas id="canvas-bg"></canvas>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <a href="#" class="logo">
+      <div class="logo-icon-container" id="site-icon-box">
+        <i class="fa-solid fa-atom"></i>
+      </div>
+      <span class="logo-text" id="site-title-nav">STEMSIRA</span>
+    </a>
+    
+    <a href="pendaftaran.html" class="btn-daftar" style="padding: 10px 22px; font-size: 0.85rem; border-radius: 10px;">
+      <i class="fa-solid fa-user-plus"></i> Daftar
+    </a>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-container">
+    
+    <!-- SEBELAH KIRI -->
+    <div class="hero-left">
+      <div class="badge">
+        <i class="fa-solid fa-bolt-lightning"></i> STEM Innovation Centre
+      </div>
+      
+      <h1 class="hero-title" id="site-title-hero">STEMSIRA INNOVATION CENTRE</h1>
+      
+      <p class="hero-subtitle" id="site-subtitle">
+        Pusat Penerokaan Minda Kreatif, Robotik, AI, dan Teknologi Canggih Masa Hadapan. Sediakan diri anda untuk menjadi pereka inovasi seterusnya!
+      </p>
+
+      <div class="hero-tags">
+        <span class="tag-item"><i class="fa-solid fa-robot"></i> Robotik & AI</span>
+        <span class="tag-item"><i class="fa-solid fa-microchip"></i> IoT & Embed</span>
+        <span class="tag-item"><i class="fa-solid fa-cube"></i> Cetakan 3D</span>
+        <span class="tag-item"><i class="fa-solid fa-code"></i> Pengaturcaraan</span>
+      </div>
+
+      <a href="pendaftaran.html" class="btn-daftar">
+        <i class="fa-solid fa-id-card"></i> DAFTAR MASUK AHLI
+      </a>
+    </div>
+
+    <!-- SEBELAH KANAN: ROBOT + LIVE COUNTER -->
+    <div class="hero-right">
+      
+      <!-- ROBOT COMEL -->
+      <div class="robot-wrapper">
+        <svg class="robot-svg" viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="120" cy="220" rx="55" ry="10" fill="#00f3ff" opacity="0.2" />
+          <rect x="75" y="110" width="90" height="75" rx="25" fill="#121e36" stroke="#00f3ff" stroke-width="3"/>
+          <circle cx="120" cy="148" r="16" fill="#00f3ff" opacity="0.8"/>
+          <path d="M120 138L120 158M110 148L130 148" stroke="#02050e" stroke-width="3" stroke-linecap="round"/>
+          <rect x="65" y="45" width="110" height="70" rx="22" fill="#1a2942" stroke="#00f3ff" stroke-width="3"/>
+          <line x1="120" y1="45" x2="120" y2="25" stroke="#ff007f" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="120" cy="20" r="7" fill="#ff007f"/>
+          <rect x="78" y="58" width="84" height="44" rx="12" fill="#050b14"/>
+          <g class="robot-eye">
+            <ellipse cx="98" cy="80" rx="8" ry="10" fill="#00f3ff"/>
+            <ellipse cx="142" cy="80" rx="8" ry="10" fill="#00f3ff"/>
+            <circle cx="100" cy="77" r="3" fill="#ffffff"/>
+            <circle cx="144" cy="77" r="3" fill="#ffffff"/>
+          </g>
+          <path d="M112 90 Q120 96 128 90" stroke="#ff007f" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <path d="M65 130 C45 135 45 160 60 165" stroke="#00f3ff" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <g class="robot-arm-right">
+            <path d="M175 130 C200 120 205 90 195 75" stroke="#00f3ff" stroke-width="8" stroke-linecap="round" fill="none"/>
+            <circle cx="195" cy="72" r="8" fill="#ff007f"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- LIVE STATISTIK KAUNTER -->
+      <div class="stats-container">
+        <!-- Card 1: Ahli Berdaftar -->
+        <div class="stat-card">
+          <i class="fa-solid fa-users"></i>
+          <div class="stat-number" id="count-members">0<span class="live-dot"></span></div>
+          <div class="stat-label">Ahli Berdaftar</div>
         </div>
-    </header>
 
-    <!-- KANDUNGAN UTAMA (HERO SECTION) -->
-    <main class="max-w-7xl mx-auto px-5 py-10 md:py-16 grid md:grid-cols-2 gap-12 items-center w-full relative z-10">
+        <!-- Card 2: Tenaga Pengajar -->
+        <div class="stat-card alt">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          <div class="stat-number" id="count-teachers">0<span class="live-dot"></span></div>
+          <div class="stat-label">Tenaga Pengajar</div>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Galeri Section (Kekal Visual Asal) -->
+  <div class="section-header">
+    <h2 class="section-title">
+      <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--cyan-glow);"></i> Galeri Inovasi STEM
+    </h2>
+  </div>
+
+  <div class="grid-container" id="gallery-grid">
+    <!-- Visual cards kekal -->
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 <span id="footer-title" style="color:var(--cyan-glow);">STEMSIRA INNOVATION CENTRE</span>. Hak Cipta Terpelihara.</p>
+  </footer>
+
+  <!-- CANVAS & LIGHTING ANIMATION -->
+  <script>
+    const cursorLight = document.getElementById('cursor-light');
+    window.addEventListener('mousemove', (e) => {
+      cursorLight.style.left = e.clientX + 'px';
+      cursorLight.style.top = e.clientY + 'px';
+    });
+
+    const canvas = document.getElementById('canvas-bg');
+    const ctx = canvas.getContext('2d');
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener('resize', () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const particles = [];
+    for (let i = 0; i < 45; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: (Math.random() - 0.5) * 1.2,
+        radius: Math.random() * 2 + 1,
+        color: ['#00f3ff', '#ff007f', '#00ff88'][Math.floor(Math.random() * 3)]
+      });
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, width, height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+  </script>
+
+  <!-- =========================================================
+       FIRESTORE REALTIME SDK INTEGRATION (LIVE COUNTERS)
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // Configuration Firebase Korang
+    const firebaseConfig = {
+      apiKey: "AIzaSyCx_WkUwRkGjixXctQBgX65uPjlTSwwKLk",
+      authDomain: "stemsira-innovation-centre.firebaseapp.com",
+      projectId: "stemsira-innovation-centre",
+      storageBucket: "stemsira-innovation-centre.firebasestorage.app",
+      messagingSenderId: "403996611559",
+      appId: "1:403996611559:web:b3871a6d89bc598da62342"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // 1. LIVE LISTENER: AHLI BERDAFTAR (Kira dari Koleksi 'pendaftaran' atau 'members')
+    // Nota: Tukar 'pendaftaran' kepada nama koleksi pendaftaran korang jika berbeza
+    const membersCollectionRef = collection(db, "pendaftaran");
+    onSnapshot(membersCollectionRef, (snapshot) => {
+      const totalCount = snapshot.size; // Jumlah dokumen semasa
+      document.getElementById('count-members').innerHTML = `${totalCount.toLocaleString()}+ <span class="live-dot"></span>`;
+    }, (error) => {
+      console.warn("Membaca koleksi pendaftaran fallback...", error);
+    });
+
+    // 2. LIVE LISTENER: TENAGA PENGAJAR (Kira dari Koleksi 'teachers' atau dari Config)
+    const teachersCollectionRef = collection(db, "teachers");
+    onSnapshot(teachersCollectionRef, (snapshot) => {
+      if (!snapshot.empty) {
+        document.getElementById('count-teachers').innerHTML = `${snapshot.size}+ <span class="live-dot"></span>`;
+      }
+    }, (error) => {
+      console.warn("Membaca koleksi teachers fallback...", error);
+    });
+
+    // 3. LIVE LISTENER: SITE CONFIG (Untuk Tajuk & Mana-mana tetapan manual)
+    const configDocRef = doc(db, "settings", "siteConfig");
+    onSnapshot(configDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        if (data.title) {
+          document.getElementById('site-title-hero').innerText = data.title;
+          document.getElementById('site-title-nav').innerText = data.title;
+          document.getElementById('footer-title').innerText = data.title;
+        }
+        if (data.subtitle) {
+          document.getElementById('site-subtitle').innerText = data.subtitle;
+        }
         
-        <!-- Bahagian Teks & Butang Login Tunggal -->
-        <div class="space-y-8 text-center md:text-left flex flex-col items-center md:items-start justify-center animate__animated animate__fadeInLeft">
-            <div class="inline-flex items-center space-x-2 bg-cyan-950/50 border border-cyan-500/30 px-4 py-2 rounded-full text-xs font-semibold text-cyan-400 uppercase tracking-widest backdrop-blur-md shadow-[0_0_15px_rgba(6,182,212,0.1)]">
-                <span class="flex h-2 w-2 relative">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-cyan-500"></span>
-                </span>
-                <span>Selamat Datang ke Hub Inovasi</span>
-            </div>
-            
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
-                STEMSIRA <br>
-                <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-500 drop-shadow-[0_2px_10px_rgba(6,182,212,0.3)]">
-                    Innovation Centre
-                </span>
-            </h1>
-            
-            <p class="text-gray-400 text-base sm:text-lg max-w-md">
-                Akses sistem dan platform pembelajaran digital interaktif kami. Sila log masuk untuk memasuki portal ahli.
-            </p>
+        // Backup jika tiada koleksi teachers berasingan:
+        if (data.totalTeachers && document.getElementById('count-teachers').innerText === '0') {
+          document.getElementById('count-teachers').innerHTML = `${data.totalTeachers}+ <span class="live-dot"></span>`;
+        }
+      }
+    });
 
-            <!-- SATU BUTANG UTAMA: LOGIN AHLI -->
-            <div class="pt-4 w-full sm:w-auto">
-                <a href="login.html" class="btn-cyber w-full sm:w-72 py-4 px-8 rounded-2xl font-black text-xl tracking-wider text-white flex items-center justify-center space-x-3 cursor-pointer">
-                    <i class="fas fa-sign-in-alt text-2xl animate-pulse"></i>
-                    <span>LOG MASUK AHLI</span>
-                </a>
-            </div>
-        </div>
+    // 4. GALERI VISUAL ASAL (DIKEKALKAN KEMAS)
+    const galleryGrid = document.getElementById('gallery-grid');
+    const defaultItems = [
+      { title: 'Robotik & AI', desc: 'Pembangunan kecerdasan buatan dan sistem autonomi.', img: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&w=600&q=80', color: 'var(--cyan-glow)' },
+      { title: 'Eksperimen Sains', desc: 'Kajian Fizik, Kimia, dan Biologi dalam makmal canggih.', img: 'https://images.unsplash.com/photo-1507413245164-6160d8298b31?auto=format&fit=crop&w=600&q=80', color: 'var(--magenta-glow)' },
+      { title: 'Reka Bentuk 3D', desc: 'Pencetakan 3D & prototaip kejuruteraan.', img: 'https://images.unsplash.com/photo-1581092335397-9583fe92d232?auto=format&fit=crop&w=600&q=80', color: 'var(--amber-glow)' },
+      { title: 'Pengaturcaraan', desc: 'Koding perisian dan keselamatan siber.', img: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=600&q=80', color: 'var(--emerald-glow)' }
+    ];
 
-        <!-- Bahagian Grafik & Animasi 3D Simbolik -->
-        <div class="flex justify-center items-center p-5 animate__animated animate__fadeInRight">
-            <div class="relative w-80 h-80 sm:w-100 sm:h-100 float-3d">
-                
-                <!-- Rangka Grafik Utama (Kesan Kaca Neon 3D) -->
-                <div class="w-full h-full glass-card rounded-3xl p-8 flex flex-col justify-between items-center relative overflow-hidden">
-                    
-                    <!-- Grafik Grid Abstrak -->
-                    <div class="absolute inset-0 opacity-20 bg-[linear-gradient(to_right,#06b6d4_1px,transparent_1px),linear-gradient(to_bottom,#06b6d4_1px,transparent_1px)] bg-[size:30px_30px]"></div>
-                    
-                    <div class="w-full flex justify-between items-center z-10">
-                        <span class="text-xs font-mono text-cyan-400 font-bold tracking-widest"><i class="fas fa-shield-alt mr-1 animate-pulse"></i> PORTAL SECURE</span>
-                        <div class="h-3 w-3 rounded-full bg-cyan-400 shadow-[0_0_10px_#06b6d4]"></div>
-                    </div>
-                    
-                    <!-- Ikon Besar 3D di Tengah -->
-                    <div class="my-auto z-10 flex flex-col items-center">
-                        <div class="relative">
-                            <i class="fas fa-fingerprint text-8xl text-transparent bg-clip-text bg-gradient-to-b from-cyan-400 to-purple-600 drop-shadow-[0_0_25px_rgba(6,182,212,0.6)]"></i>
-                        </div>
-                        <span class="mt-6 font-mono text-xs tracking-widest text-cyan-300 bg-cyan-950/60 px-3 py-1 rounded-md border border-cyan-500/20">SILA LOG MASUK</span>
-                    </div>
-
-                    <!-- Statistik Grafik Ringkas -->
-                    <div class="w-full grid grid-cols-2 gap-2 text-center z-10 bg-black/40 p-3 rounded-xl border border-white/5 backdrop-blur-sm">
-                        <div>
-                            <div class="text-[10px] uppercase tracking-wider text-gray-400">Security Level</div>
-                            <div class="text-sm font-bold text-cyan-400 font-mono">ENCRYPTED</div>
-                        </div>
-                        <div>
-                            <div class="text-[10px] uppercase tracking-wider text-gray-400">Node Status</div>
-                            <div class="text-sm font-bold text-purple-400 font-mono">READY</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Kad Terapung Tambahan Mini untuk Impak 3D Ekstra -->
-                <div class="absolute -bottom-4 -left-6 bg-slate-950/90 border border-purple-500/40 p-4 rounded-2xl shadow-2xl flex items-center space-x-3 backdrop-blur-md">
-                    <div class="bg-purple-500/20 p-2.5 rounded-xl text-purple-400 animate-bounce">
-                        <i class="fas fa-key text-lg"></i>
-                    </div>
-                    <div>
-                        <p class="text-[10px] text-gray-400 uppercase tracking-wider">Akses Ahli</p>
-                        <p class="text-xs font-bold text-white">Buka Semua Ciri</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="w-full p-6 bg-black/40 border-t border-white/5 text-center text-xs text-gray-600 relative z-10 backdrop-blur-md">
-        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
-            <p>&copy; 2026 STEMSIRA Innovation Centre. Hak Cipta Terpelihara.</p>
-            <div class="flex space-x-5 text-base text-gray-400">
-                <a href="#" class="hover:text-cyan-400 transition-colors"><i class="fab fa-facebook"></i></a>
-                <a href="#" class="hover:text-purple-400 transition-colors"><i class="fab fa-instagram"></i></a>
-                <a href="#" class="hover:text-pink-400 transition-colors"><i class="fab fa-youtube"></i></a>
-            </div>
-        </div>
-    </footer>
-
+    galleryGrid.innerHTML = defaultItems.map(item => `
+      <div class="card">
+        <div class="img-box"><img src="${item.img}" alt="${item.title}"></div>
+        <h3 class="card-title" style="color: ${item.color};">${item.title}</h3>
+        <p class="card-desc">${item.desc}</p>
+      </div>
+    `).join('');
+  </script>
 </body>
 </html>
