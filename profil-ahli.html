@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Saya - STEMSIRA</title>
+  
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* =========================================================
+       1. COLOR PALETTE & GLOBAL STYLES
+       ========================================================= */
+    :root {
+      --bg-dark: #02050e;
+      --sidebar-bg: rgba(6, 11, 25, 0.95);
+      --cyan-glow: #00f3ff;
+      --magenta-glow: #ff007f;
+      --purple-glow: #8a2be2;
+      --glass-surface: rgba(8, 14, 28, 0.85);
+      --glass-border: rgba(0, 243, 255, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Corner Screen Borders */
+    .corner-frame {
+      position: fixed;
+      width: 25px; height: 25px;
+      border: 2px solid var(--cyan-glow);
+      z-index: 9; pointer-events: none; opacity: 0.4;
+    }
+    .top-left { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+    .top-right { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+    .bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+    .bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+    /* =========================================================
+       2. SIDEBAR NAVIGATION
+       ========================================================= */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--glass-border);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem 1.2rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 0.5rem;
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, #ffffff, var(--cyan-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-link:hover {
+      color: var(--cyan-glow);
+      background: rgba(0, 243, 255, 0.08);
+      border-color: rgba(0, 243, 255, 0.2);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(138, 43, 226, 0.2));
+      color: #ffffff;
+      border-color: var(--cyan-glow);
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+    }
+
+    .btn-logout {
+      background: rgba(255, 0, 127, 0.12);
+      border: 1px solid var(--magenta-glow);
+      color: var(--magenta-glow);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+
+    .btn-logout:hover {
+      background: var(--magenta-glow);
+      color: #000;
+      box-shadow: 0 0 15px var(--magenta-glow);
+    }
+
+    /* =========================================================
+       3. MAIN CONTENT AREA
+       ========================================================= */
+    .main-wrapper {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
+    .profile-edit-container {
+      max-width: 650px;
+      width: 100%;
+      margin: auto;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 243, 255, 0.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-title {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header-title h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.6rem;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    .header-title p {
+      color: #94a3b8;
+      font-size: 0.85rem;
+      margin-top: 5px;
+    }
+
+    /* Loading Spinner */
+    .loading-box {
+      text-align: center;
+      padding: 2rem 0;
+      font-family: 'Orbitron', sans-serif;
+      color: var(--cyan-glow);
+    }
+
+    .loading-box i {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Form Layout */
+    .edit-form {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Avatar Upload Section */
+    .avatar-upload-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .avatar-preview-wrapper {
+      position: relative;
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      border: 3px solid var(--cyan-glow);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .avatar-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      color: var(--cyan-glow);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .avatar-preview-wrapper:hover .avatar-overlay {
+      opacity: 1;
+    }
+
+    .avatar-overlay i {
+      font-size: 1.5rem;
+      margin-bottom: 4px;
+    }
+
+    #input-avatar-file {
+      display: none;
+    }
+
+    .btn-choose-img {
+      background: rgba(0, 243, 255, 0.1);
+      border: 1px solid var(--cyan-glow);
+      color: var(--cyan-glow);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-choose-img:hover {
+      background: var(--cyan-glow);
+      color: #000;
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    /* Input Groups */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .input-group label i {
+      color: var(--cyan-glow);
+      margin-right: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: #ffffff;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--cyan-glow);
+      background: rgba(0, 243, 255, 0.05);
+      box-shadow: 0 0 12px rgba(0, 243, 255, 0.2);
+    }
+
+    .input-field[disabled] {
+      opacity: 0.6;
+      cursor: not-allowed;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Submit Button */
+    .btn-save {
+      background: linear-gradient(135deg, var(--cyan-glow), var(--purple-glow));
+      border: none;
+      color: #ffffff;
+      padding: 14px;
+      border-radius: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+    }
+
+    .btn-save:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.6);
+    }
+
+    .btn-save:disabled {
+      opacity: 0.6;
+      cursor: wait;
+      transform: none;
+    }
+
+    /* Status Alert Message */
+    .status-msg {
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      text-align: center;
+      display: none;
+    }
+    .status-msg.success {
+      background: rgba(0, 255, 128, 0.15);
+      border: 1px solid #00ff80;
+      color: #00ff80;
+    }
+    .status-msg.error {
+      background: rgba(255, 0, 127, 0.15);
+      border: 1px solid var(--magenta-glow);
+      color: var(--magenta-glow);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 0 0;
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--glass-border);
+        padding: 1.2rem;
+      }
+      .main-wrapper {
+        margin-left: 0;
+        padding: 1.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Corner Frames -->
+  <div class="corner-frame top-left"></div>
+  <div class="corner-frame top-right"></div>
+  <div class="corner-frame bottom-left"></div>
+  <div class="corner-frame bottom-right"></div>
+
+  <!-- SIDEBAR NAVIGASI SEBELAH KIRI -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-atom" style="color:var(--cyan-glow);"></i>
+        <span>STEMSIRA</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li>
+          <a href="dashboard-ahli.html" class="nav-link">
+            <i class="fa-solid fa-house-user"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="profil-ahli.html" class="nav-link active">
+            <i class="fa-solid fa-user-gear"></i> Profil Saya
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="btn-logout" id="btn-logout">
+        <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- KAWASAN KANDUNGAN UTAMA -->
+  <main class="main-wrapper">
+    
+    <div class="profile-edit-container">
+      
+      <div class="header-title">
+        <h1><i class="fa-solid fa-user-pen" style="color:var(--cyan-glow);"></i> KEMASKINI PROFIL</h1>
+        <p>Ubah maklumat peribadi dan gambar profil anda di bawah</p>
+      </div>
+
+      <!-- Mesej Status Notifikasi -->
+      <div id="status-msg" class="status-msg"></div>
+
+      <!-- Loading Screen -->
+      <div class="loading-box" id="loading-box">
+        <i class="fa-solid fa-atom fa-spin"></i>
+        <p>Memuatkan Data Profil...</p>
+      </div>
+
+      <!-- Borang Kemaskini Profil -->
+      <form class="edit-form" id="edit-profile-form">
+        
+        <!-- Seksyen Gambar Profil & Muat Naik -->
+        <div class="avatar-upload-section">
+          <div class="avatar-preview-wrapper" onclick="document.getElementById('input-avatar-file').click()">
+            <img src="https://api.dicebear.com/7.x/bottts/svg?seed=stemsiraUser" alt="Preview Gambar Profil" id="avatar-preview" class="avatar-preview-img">
+            <div class="avatar-overlay">
+              <i class="fa-solid fa-camera"></i>
+              <span>Tukar Gambar</span>
+            </div>
+          </div>
+          
+          <input type="file" id="input-avatar-file" accept="image/*">
+          <button type="button" class="btn-choose-img" onclick="document.getElementById('input-avatar-file').click()">
+            <i class="fa-solid fa-upload"></i> Pilih Gambar
+          </button>
+        </div>
+
+        <!-- Nama Penuh -->
+        <div class="input-group">
+          <label for="input-nama"><i class="fa-solid fa-user"></i> Nama Penuh</label>
+          <input type="text" id="input-nama" class="input-field" placeholder="Masukkan nama penuh anda" required>
+        </div>
+
+        <!-- Nombor IC -->
+        <div class="input-group">
+          <label for="input-ic"><i class="fa-solid fa-id-card"></i> Nombor Kad Pengenalan</label>
+          <input type="text" id="input-ic" class="input-field" placeholder="Contoh: 050101081234" required>
+        </div>
+
+        <!-- Nombor Telefon -->
+        <div class="input-group">
+          <label for="input-phone"><i class="fa-solid fa-phone"></i> Nombor Telefon</label>
+          <input type="text" id="input-phone" class="input-field" placeholder="Contoh: 0123456789">
+        </div>
+
+        <!-- Sekolah / Institusi -->
+        <div class="input-group">
+          <label for="input-sekolah"><i class="fa-solid fa-school"></i> Sekolah / Institusi</label>
+          <input type="text" id="input-sekolah" class="input-field" placeholder="Contoh: SMK STEMSIRA / UTC" required>
+        </div>
+
+        <!-- Gmail (Readonly) -->
+        <div class="input-group">
+          <label for="input-gmail"><i class="fa-solid fa-envelope"></i> E-mel (Gmail)</label>
+          <input type="email" id="input-gmail" class="input-field" disabled>
+        </div>
+
+        <!-- Butang Simpan -->
+        <button type="submit" class="btn-save" id="btn-save">
+          <i class="fa-solid fa-floppy-disk"></i> SIMPAN PERUBAHAN
+        </button>
+
+      </form>
+
+    </div>
+
+    <footer>
+      <p>&copy; 2026 STEMSIRA INNOVATION CENTRE. Hak Cipta Terpelihara.</p>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       FIREBASE AUTH, FIRESTORE & STORAGE INTEGRATION
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
+
+    // Konfigurasi Firebase STEMSIRA
+    const firebaseConfig = {
+      apiKey: "AIzaSyCx_WkUwRkGjixXctQBgX65uPjlTSwwKLk",
+      authDomain: "stemsira-innovation-centre.firebaseapp.com",
+      projectId: "stemsira-innovation-centre",
+      storageBucket: "stemsira-innovation-centre.firebasestorage.app",
+      messagingSenderId: "403996611559",
+      appId: "1:403996611559:web:b3871a6d89bc598da62342"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const loadingBox = document.getElementById('loading-box');
+    const editForm = document.getElementById('edit-profile-form');
+    const statusMsg = document.getElementById('status-msg');
+    const avatarPreview = document.getElementById('avatar-preview');
+    const avatarFileInput = document.getElementById('input-avatar-file');
+
+    let currentUser = null;
+    let selectedImageFile = null;
+    let existingPhotoURL = null;
+
+    // 1. Semak Pengesahan Pengguna & Muatkan Data
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        document.getElementById('input-gmail').value = user.email;
+
+        try {
+          // Ambil maklumat dari koleksi 'pendaftaran'
+          const docRef = doc(db, "pendaftaran", user.uid);
+          const docSnap = await getDoc(docRef);
+
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            document.getElementById('input-nama').value = data.namaPenuh || "";
+            document.getElementById('input-ic').value = data.noIC || "";
+            document.getElementById('input-phone').value = data.noTel || data.noPhone || "";
+            document.getElementById('input-sekolah').value = data.sekolah || data.namaSekolah || data.sekolahInstitusi || "";
+
+            if (data.photoURL) {
+              existingPhotoURL = data.photoURL;
+              avatarPreview.src = data.photoURL;
+            } else {
+              avatarPreview.src = `https://api.dicebear.com/7.x/bottts/svg?seed=${data.namaPenuh || user.uid}`;
+            }
+          }
+
+          // Semak juga koleksi 'sekolahInstitusi' jika ada data sekolah terkini
+          try {
+            const sekolahRef = doc(db, "sekolahInstitusi", user.uid);
+            const sekolahSnap = await getDoc(sekolahRef);
+            if (sekolahSnap.exists()) {
+              const dataSekolah = sekolahSnap.data();
+              if (dataSekolah.namaSekolah || dataSekolah.sekolah) {
+                document.getElementById('input-sekolah').value = dataSekolah.namaSekolah || dataSekolah.sekolah;
+              }
+            }
+          } catch (e) {
+            console.log("Tiada rekod tambahan di 'sekolahInstitusi'");
+          }
+
+          loadingBox.style.display = 'none';
+          editForm.style.display = 'flex';
+
+        } catch (error) {
+          console.error("Ralat memuat data profil:", error);
+          showStatus("Gagal memuatkan maklumat profil.", "error");
+        }
+      } else {
+        window.location.href = "pendaftaran.html";
+      }
+    });
+
+    // 2. Pratonton Gambar Apabila File Dipilih
+    avatarFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        if (file.size > 5 * 1024 * 1024) { // Had 5MB
+          alert("Saiz gambar melebihi 5MB. Sila pilih gambar yang lebih kecil.");
+          return;
+        }
+        selectedImageFile = file;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          avatarPreview.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // 3. Simpan & Kemaskini Data
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btnSave = document.getElementById('btn-save');
+      btnSave.disabled = true;
+      btnSave.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> MENYIMPAN...`;
+
+      try {
+        const namaPenuh = document.getElementById('input-nama').value.trim();
+        const noIC = document.getElementById('input-ic').value.trim();
+        const noTel = document.getElementById('input-phone').value.trim();
+        const namaSekolah = document.getElementById('input-sekolah').value.trim();
+
+        let photoURL = existingPhotoURL;
+
+        // Jika user ada pilih gambar baru, muat naik ke Firebase Storage / Convert Data URL
+        if (selectedImageFile) {
+          try {
+            const storageRef = ref(storage, `profile_pictures/${currentUser.uid}_${Date.now()}`);
+            const uploadResult = await uploadBytes(storageRef, selectedImageFile);
+            photoURL = await getDownloadURL(uploadResult.ref);
+          } catch (storageErr) {
+            console.warn("Storage upload fallback ke DataURL/Base64:", storageErr);
+            // Fallback jika Firebase Storage belum diaktifkan/dibenarkan
+            photoURL = avatarPreview.src;
+          }
+        }
+
+        // Kemaskini Koleksi 'pendaftaran'
+        const pendaftaranData = {
+          namaPenuh: namaPenuh,
+          noIC: noIC,
+          noTel: noTel,
+          sekolah: namaSekolah,
+          namaSekolah: namaSekolah,
+          gmail: currentUser.email,
+          photoURL: photoURL || "",
+          updatedAt: new Date().toISOString()
+        };
+
+        await setDoc(doc(db, "pendaftaran", currentUser.uid), pendaftaranData, { merge: true });
+
+        // Kemaskini Koleksi 'sekolahInstitusi'
+        const sekolahData = {
+          namaSekolah: namaSekolah,
+          sekolah: namaSekolah,
+          userId: currentUser.uid,
+          namaAhli: namaPenuh,
+          updatedAt: new Date().toISOString()
+        };
+
+        await setDoc(doc(db, "sekolahInstitusi", currentUser.uid), sekolahData, { merge: true });
+
+        showStatus("Profil anda berjaya dikemaskini!", "success");
+
+      } catch (error) {
+        console.error("Ralat menyimpan profil:", error);
+        showStatus("Gagal menyimpan profil. Sila cuba lagi.", "error");
+      } finally {
+        btnSave.disabled = false;
+        btnSave.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> SIMPAN PERUBAHAN`;
+      }
+    });
+
+    // Helper Fungsi Papar Mesej Status
+    function showStatus(message, type) {
+      statusMsg.className = `status-msg ${type}`;
+      statusMsg.innerText = message;
+      statusMsg.style.display = 'block';
+      setTimeout(() => {
+        statusMsg.style.display = 'none';
+      }, 4000);
+    }
+
+    // Log Keluar
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        window.location.href = "pendaftaran.html";
+      } catch (error) {
+        console.error("Ralat log keluar:", error);
+      }
+    });
+  </script>
+</body>
+</html>
