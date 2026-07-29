@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Ahli - STEMSIRA</title>
+  
+  <!-- Google Fonts & FontAwesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* =========================================================
+       1. COLOR PALETTE & GLOBAL STYLES
+       ========================================================= */
+    :root {
+      --bg-dark: #02050e;
+      --cyan-glow: #00f3ff;
+      --magenta-glow: #ff007f;
+      --purple-glow: #8a2be2;
+      --glass-surface: rgba(8, 14, 28, 0.85);
+      --glass-border: rgba(0, 243, 255, 0.25);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Corner Screen Borders */
+    .corner-frame {
+      position: fixed;
+      width: 25px; height: 25px;
+      border: 2px solid var(--cyan-glow);
+      z-index: 9; pointer-events: none; opacity: 0.4;
+    }
+    .top-left { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+    .top-right { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+    .bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+    .bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+    /* Navigation */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 8%;
+      background: rgba(2, 5, 14, 0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo span {
+      background: linear-gradient(135deg, #ffffff, var(--cyan-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-logout {
+      background: rgba(255, 0, 127, 0.15);
+      border: 1px solid var(--magenta-glow);
+      color: var(--magenta-glow);
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .btn-logout:hover {
+      background: var(--magenta-glow);
+      color: #000;
+      box-shadow: 0 0 15px var(--magenta-glow);
+    }
+
+    /* Main Container */
+    .dashboard-container {
+      max-width: 500px;
+      width: 90%;
+      margin: 3rem auto;
+      background: var(--glass-surface);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 2.5rem 2rem;
+      backdrop-filter: blur(20px);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 243, 255, 0.15);
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    /* Loading Spinner */
+    .loading-box {
+      padding: 2rem 0;
+      font-family: 'Orbitron', sans-serif;
+      color: var(--cyan-glow);
+    }
+
+    .loading-box i {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Profile Content */
+    .profile-card {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Avatar Frame */
+    .avatar-wrapper {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin-bottom: 1.5rem;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--cyan-glow);
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.5);
+    }
+
+    .avatar-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: var(--magenta-glow);
+      color: #fff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      border: 2px solid var(--bg-dark);
+    }
+
+    .user-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 0.3rem;
+      letter-spacing: 1px;
+    }
+
+    .user-role {
+      font-size: 0.8rem;
+      color: var(--cyan-glow);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 2rem;
+      background: rgba(0, 243, 255, 0.1);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(0, 243, 255, 0.3);
+    }
+
+    /* Details List */
+    .info-list {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .info-item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+    }
+
+    .info-item i {
+      font-size: 1.2rem;
+      color: var(--cyan-glow);
+      width: 24px;
+      text-align: center;
+    }
+
+    .info-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: 0.95rem;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      background: rgba(2, 4, 10, 0.95);
+      border-top: 1px solid var(--glass-border);
+      color: #64748b;
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Corner Frames -->
+  <div class="corner-frame top-left"></div>
+  <div class="corner-frame top-right"></div>
+  <div class="corner-frame bottom-left"></div>
+  <div class="corner-frame bottom-right"></div>
+
+  <!-- Navigation Bar -->
+  <nav>
+    <a href="index.html" class="logo">
+      <i class="fa-solid fa-atom" style="color:var(--cyan-glow);"></i>
+      <span>STEMSIRA</span>
+    </a>
+    <button class="btn-logout" id="btn-logout">
+      <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
+    </button>
+  </nav>
+
+  <!-- Dashboard Main Box -->
+  <div class="dashboard-container">
+    
+    <!-- Loading Screen -->
+    <div class="loading-box" id="loading-box">
+      <i class="fa-solid fa-atom fa-spin"></i>
+      <p>Memuatkan Profil Ahli...</p>
+    </div>
+
+    <!-- Profil Ahli -->
+    <div class="profile-card" id="profile-card">
+      
+      <!-- Gambar Profil -->
+      <div class="avatar-wrapper">
+        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=stemsiraUser" alt="Gambar Profil" class="avatar-img" id="user-avatar">
+        <div class="avatar-badge"><i class="fa-solid fa-check"></i></div>
+      </div>
+
+      <!-- Nama Penuh & Status -->
+      <h2 class="user-name" id="user-nama">-</h2>
+      <span class="user-role">Ahli Berdaftar</span>
+
+      <!-- Maklumat Ringkas -->
+      <div class="info-list">
+        
+        <div class="info-item">
+          <i class="fa-solid fa-id-card"></i>
+          <div class="info-content">
+            <span class="info-label">Nombor Kad Pengenalan</span>
+            <span class="info-value" id="user-ic">-</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <i class="fa-solid fa-envelope"></i>
+          <div class="info-content">
+            <span class="info-label">Gmail</span>
+            <span class="info-value" id="user-gmail">-</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <footer>
+    <p>&copy; 2026 STEMSIRA INNOVATION CENTRE. Hak Cipta Terpelihara.</p>
+  </footer>
+
+  <!-- =========================================================
+       FIREBASE AUTH & FIRESTORE INTEGRATION
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // Configuration Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyCx_WkUwRkGjixXctQBgX65uPjlTSwwKLk",
+      authDomain: "stemsira-innovation-centre.firebaseapp.com",
+      projectId: "stemsira-innovation-centre",
+      storageBucket: "stemsira-innovation-centre.firebasestorage.app",
+      messagingSenderId: "403996611559",
+      appId: "1:403996611559:web:b3871a6d89bc598da62342"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const loadingBox = document.getElementById('loading-box');
+    const profileCard = document.getElementById('profile-card');
+
+    // Semak sesi pengguna
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          // Ambil maklumat profil dari Firestore koleksi 'pendaftaran'
+          const docRef = doc(db, "pendaftaran", user.uid);
+          const docSnap = await getDoc(docRef);
+
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            
+            // Paparkan data ke elemen HTML
+            document.getElementById('user-nama').innerText = data.namaPenuh || "TIADA NAMA";
+            document.getElementById('user-ic').innerText = data.noIC || "-";
+            document.getElementById('user-gmail').innerText = data.gmail || user.email;
+
+            // Generate avatar bot unik berasaskan nama/UID pengguna
+            document.getElementById('user-avatar').src = `https://api.dicebear.com/7.x/bottts/svg?seed=${data.namaPenuh || user.uid}`;
+          } else {
+            // Jika dokumen profil belum ada
+            document.getElementById('user-nama').innerText = "AHLI BAHARU";
+            document.getElementById('user-ic').innerText = "-";
+            document.getElementById('user-gmail').innerText = user.email;
+          }
+
+          // Tunjukkan kad profil & sorok loading
+          loadingBox.style.display = 'none';
+          profileCard.style.display = 'flex';
+
+        } catch (error) {
+          console.error("Ralat mengambil data ahli:", error);
+          alert("Gagal memuatkan profil.");
+        }
+      } else {
+        // Jika belum log masuk, tendang ke pendaftaran.html
+        window.location.href = "pendaftaran.html";
+      }
+    });
+
+    // Fungsi Log Keluar
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        window.location.href = "pendaftaran.html";
+      } catch (error) {
+        console.error("Ralat log keluar:", error);
+      }
+    });
+  </script>
+</body>
+</html>
