@@ -15,6 +15,7 @@
        ========================================================= */
     :root {
       --bg-dark: #02050e;
+      --sidebar-bg: rgba(6, 11, 25, 0.95);
       --cyan-glow: #00f3ff;
       --magenta-glow: #ff007f;
       --purple-glow: #8a2be2;
@@ -34,8 +35,6 @@
       color: #ffffff;
       min-height: 100vh;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
       position: relative;
       overflow-x: hidden;
     }
@@ -52,16 +51,29 @@
     .bottom-left { bottom: 15px; left: 15px; border-right: none; border-top: none; }
     .bottom-right { bottom: 15px; right: 15px; border-left: none; border-top: none; }
 
-    /* Navigation */
-    nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1rem 8%;
-      background: rgba(2, 5, 14, 0.9);
+    /* =========================================================
+       2. SIDEBAR LEFT NAVIGATION
+       ========================================================= */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--glass-border);
       backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--glass-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 2rem 1.2rem;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
       z-index: 100;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
     }
 
     .logo {
@@ -73,6 +85,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      padding-left: 0.5rem;
     }
 
     .logo span {
@@ -81,19 +94,63 @@
       -webkit-text-fill-color: transparent;
     }
 
+    /* Menu Links List */
+    .nav-menu {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link i {
+      font-size: 1.1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-link:hover {
+      color: var(--cyan-glow);
+      background: rgba(0, 243, 255, 0.08);
+      border-color: rgba(0, 243, 255, 0.2);
+    }
+
+    .nav-link.active {
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.2), rgba(138, 43, 226, 0.2));
+      color: #ffffff;
+      border-color: var(--cyan-glow);
+      box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+    }
+
+    /* Logout Button in Sidebar */
     .btn-logout {
-      background: rgba(255, 0, 127, 0.15);
+      background: rgba(255, 0, 127, 0.12);
       border: 1px solid var(--magenta-glow);
       color: var(--magenta-glow);
-      padding: 8px 18px;
-      border-radius: 8px;
+      padding: 12px 16px;
+      border-radius: 12px;
       font-family: 'Orbitron', sans-serif;
       font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      width: 100%;
       transition: all 0.3s ease;
     }
 
@@ -103,11 +160,23 @@
       box-shadow: 0 0 15px var(--magenta-glow);
     }
 
-    /* Main Container */
+    /* =========================================================
+       3. MAIN CONTENT AREA
+       ========================================================= */
+    .main-wrapper {
+      margin-left: 260px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100vh;
+      padding: 2rem;
+    }
+
     .dashboard-container {
       max-width: 500px;
-      width: 90%;
-      margin: 3rem auto;
+      width: 100%;
+      margin: auto;
       background: var(--glass-surface);
       border: 1px solid var(--glass-border);
       border-radius: 24px;
@@ -186,7 +255,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 2px;
-      margin-bottom: 2rem;
+      margin-bottom: 1.5rem;
       background: rgba(0, 243, 255, 0.1);
       padding: 4px 12px;
       border-radius: 20px;
@@ -240,11 +309,26 @@
 
     footer {
       text-align: center;
-      padding: 1.5rem;
-      background: rgba(2, 4, 10, 0.95);
-      border-top: 1px solid var(--glass-border);
+      padding: 1.5rem 0 0;
       color: #64748b;
       font-size: 0.8rem;
+    }
+
+    /* Responsive untuk skrin kecil / telefon */
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--glass-border);
+        padding: 1.2rem;
+      }
+      .main-wrapper {
+        margin-left: 0;
+        padding: 1.5rem 1rem;
+      }
     }
   </style>
 </head>
@@ -256,67 +340,100 @@
   <div class="corner-frame bottom-left"></div>
   <div class="corner-frame bottom-right"></div>
 
-  <!-- Navigation Bar -->
-  <nav>
-    <a href="index.html" class="logo">
-      <i class="fa-solid fa-atom" style="color:var(--cyan-glow);"></i>
-      <span>STEMSIRA</span>
-    </a>
-    <button class="btn-logout" id="btn-logout">
-      <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
-    </button>
-  </nav>
+  <!-- SIDEBAR NAVIGASI SEBELAH KIRI -->
+  <aside class="sidebar">
+    <div class="sidebar-top">
+      <!-- Logo STEMSIRA -->
+      <a href="index.html" class="logo">
+        <i class="fa-solid fa-atom" style="color:var(--cyan-glow);"></i>
+        <span>STEMSIRA</span>
+      </a>
 
-  <!-- Dashboard Main Box -->
-  <div class="dashboard-container">
+      <!-- Menu Senarai Pautan -->
+      <ul class="nav-menu">
+        <li>
+          <a href="dashboard-ahli.html" class="nav-link active">
+            <i class="fa-solid fa-house-user"></i> Dashboard
+          </a>
+        </li>
+        <li>
+          <a href="profil-ahli.html" class="nav-link">
+            <i class="fa-solid fa-user-gear"></i> Profil Saya
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <!-- Butang Log Keluar di Bawah Sidebar -->
+    <div class="sidebar-bottom">
+      <button class="btn-logout" id="btn-logout">
+        <i class="fa-solid fa-right-from-bracket"></i> Log Keluar
+      </button>
+    </div>
+  </aside>
+
+  <!-- KAWASAN KANDUNGAN UTAMA -->
+  <main class="main-wrapper">
     
-    <!-- Loading Screen -->
-    <div class="loading-box" id="loading-box">
-      <i class="fa-solid fa-atom fa-spin"></i>
-      <p>Memuatkan Profil Ahli...</p>
-    </div>
-
-    <!-- Profil Ahli -->
-    <div class="profile-card" id="profile-card">
+    <!-- Dashboard Box -->
+    <div class="dashboard-container">
       
-      <!-- Gambar Profil -->
-      <div class="avatar-wrapper">
-        <img src="https://api.dicebear.com/7.x/bottts/svg?seed=stemsiraUser" alt="Gambar Profil" class="avatar-img" id="user-avatar">
-        <div class="avatar-badge"><i class="fa-solid fa-check"></i></div>
+      <!-- Loading Screen -->
+      <div class="loading-box" id="loading-box">
+        <i class="fa-solid fa-atom fa-spin"></i>
+        <p>Memuatkan Dashboard...</p>
       </div>
 
-      <!-- Nama Penuh & Status -->
-      <h2 class="user-name" id="user-nama">-</h2>
-      <span class="user-role">Ahli Berdaftar</span>
-
-      <!-- Maklumat Ringkas -->
-      <div class="info-list">
+      <!-- Profil Ahli -->
+      <div class="profile-card" id="profile-card">
         
-        <div class="info-item">
-          <i class="fa-solid fa-id-card"></i>
-          <div class="info-content">
-            <span class="info-label">Nombor Kad Pengenalan</span>
-            <span class="info-value" id="user-ic">-</span>
-          </div>
+        <!-- Gambar Profil -->
+        <div class="avatar-wrapper">
+          <img src="https://api.dicebear.com/7.x/bottts/svg?seed=stemsiraUser" alt="Gambar Profil" class="avatar-img" id="user-avatar">
+          <div class="avatar-badge"><i class="fa-solid fa-check"></i></div>
         </div>
 
-        <div class="info-item">
-          <i class="fa-solid fa-envelope"></i>
-          <div class="info-content">
-            <span class="info-label">Gmail</span>
-            <span class="info-value" id="user-gmail">-</span>
+        <!-- Nama Penuh & Status -->
+        <h2 class="user-name" id="user-nama">-</h2>
+        <span class="user-role">Ahli Berdaftar</span>
+
+        <!-- Maklumat Ringkas -->
+        <div class="info-list">
+          
+          <div class="info-item">
+            <i class="fa-solid fa-id-card"></i>
+            <div class="info-content">
+              <span class="info-label">Nombor Kad Pengenalan</span>
+              <span class="info-value" id="user-ic">-</span>
+            </div>
           </div>
+
+          <div class="info-item">
+            <i class="fa-solid fa-school"></i>
+            <div class="info-content">
+              <span class="info-label">Sekolah / Institusi</span>
+              <span class="info-value" id="user-sekolah">-</span>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <i class="fa-solid fa-envelope"></i>
+            <div class="info-content">
+              <span class="info-label">Gmail</span>
+              <span class="info-value" id="user-gmail">-</span>
+            </div>
+          </div>
+
         </div>
 
       </div>
 
     </div>
 
-  </div>
-
-  <footer>
-    <p>&copy; 2026 STEMSIRA INNOVATION CENTRE. Hak Cipta Terpelihara.</p>
-  </footer>
+    <footer>
+      <p>&copy; 2026 STEMSIRA INNOVATION CENTRE. Hak Cipta Terpelihara.</p>
+    </footer>
+  </main>
 
   <!-- =========================================================
        FIREBASE AUTH & FIRESTORE INTEGRATION
@@ -347,26 +464,52 @@
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         try {
-          // Ambil maklumat profil dari Firestore koleksi 'pendaftaran'
-          const docRef = doc(db, "pendaftaran", user.uid);
-          const docSnap = await getDoc(docRef);
+          // 1. Ambil maklumat profil dari Firestore koleksi 'pendaftaran'
+          const pendaftaranRef = doc(db, "pendaftaran", user.uid);
+          const pendaftaranSnap = await getDoc(pendaftaranRef);
 
-          if (docSnap.exists()) {
-            const data = docSnap.data();
-            
-            // Paparkan data ke elemen HTML
-            document.getElementById('user-nama').innerText = data.namaPenuh || "TIADA NAMA";
-            document.getElementById('user-ic').innerText = data.noIC || "-";
-            document.getElementById('user-gmail').innerText = data.gmail || user.email;
+          let namaPenuh = "AHLI BAHARU";
+          let noIC = "-";
+          let gmail = user.email;
+          let namaSekolah = "-";
 
-            // Generate avatar bot unik berasaskan nama/UID pengguna
-            document.getElementById('user-avatar').src = `https://api.dicebear.com/7.x/bottts/svg?seed=${data.namaPenuh || user.uid}`;
-          } else {
-            // Jika dokumen profil belum ada
-            document.getElementById('user-nama').innerText = "AHLI BAHARU";
-            document.getElementById('user-ic').innerText = "-";
-            document.getElementById('user-gmail').innerText = user.email;
+          if (pendaftaranSnap.exists()) {
+            const dataPendaftaran = pendaftaranSnap.data();
+            namaPenuh = dataPendaftaran.namaPenuh || namaPenuh;
+            noIC = dataPendaftaran.noIC || noIC;
+            gmail = dataPendaftaran.gmail || user.email;
+            namaSekolah = dataPendaftaran.sekolah || dataPendaftaran.namaSekolah || dataPendaftaran.sekolahInstitusi || "-";
           }
+
+          // 2. Ambil data sekolah secara spesifik dari koleksi 'sekolahInstitusi'
+          try {
+            const sekolahRef = doc(db, "sekolahInstitusi", user.uid);
+            const sekolahSnap = await getDoc(sekolahRef);
+
+            if (sekolahSnap.exists()) {
+              const dataSekolah = sekolahSnap.data();
+              namaSekolah = dataSekolah.namaSekolah || dataSekolah.sekolah || dataSekolah.namaInstitusi || dataSekolah.nama || namaSekolah;
+            } else if (namaSekolah !== "-") {
+              // Jika dokumen ID user tiada, cuba semak dokumen menggunakan ID namaSekolah dari pendaftaran
+              const sekolahIdRef = doc(db, "sekolahInstitusi", namaSekolah);
+              const sekolahIdSnap = await getDoc(sekolahIdRef);
+              if (sekolahIdSnap.exists()) {
+                const dataSekolah = sekolahIdSnap.data();
+                namaSekolah = dataSekolah.namaSekolah || dataSekolah.nama || namaSekolah;
+              }
+            }
+          } catch (errSekolah) {
+            console.warn("Maklumat sekolah dalam 'sekolahInstitusi' tidak ditemui, mengguna data pendaftaran:", errSekolah);
+          }
+
+          // Paparkan data ke elemen HTML
+          document.getElementById('user-nama').innerText = namaPenuh;
+          document.getElementById('user-ic').innerText = noIC;
+          document.getElementById('user-sekolah').innerText = namaSekolah;
+          document.getElementById('user-gmail').innerText = gmail;
+
+          // Generate avatar bot unik berasaskan nama/UID pengguna
+          document.getElementById('user-avatar').src = `https://api.dicebear.com/7.x/bottts/svg?seed=${namaPenuh !== "AHLI BAHARU" ? namaPenuh : user.uid}`;
 
           // Tunjukkan kad profil & sorok loading
           loadingBox.style.display = 'none';
